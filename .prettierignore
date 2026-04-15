@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+build/
+*.js
+*.json
+package-lock.json
+tsconfig.json
+jest.config.js

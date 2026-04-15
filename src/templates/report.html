@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>等级评审「错题本」分析报告</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+    .header {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: white;
+      padding: 40px;
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 2.5em;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+    .header p {
+      font-size: 1.2em;
+      opacity: 0.9;
+    }
+    .header .date {
+      margin-top: 15px;
+      font-size: 0.95em;
+      opacity: 0.8;
+    }
+    .content {
+      padding: 40px;
+    }
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+    .card {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      border-radius: 12px;
+      padding: 25px;
+      text-align: center;
+      transition: transform 0.3s;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+    }
+    .card.blue { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+    .card.green { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; }
+    .card.orange { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; }
+    .card.red { background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%); color: white; }
+    .card-number {
+      font-size: 3em;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    .card-label {
+      font-size: 1.1em;
+      opacity: 0.9;
+    }
+    .section {
+      margin-bottom: 40px;
+    }
+    .section-title {
+      font-size: 1.5em;
+      color: #1e3c72;
+      border-left: 4px solid #2a5298;
+      padding-left: 15px;
+      margin-bottom: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    th {
+      background: #1e3c72;
+      color: white;
+      padding: 15px;
+      text-align: left;
+      font-weight: 600;
+    }
+    td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #eee;
+    }
+    tr:nth-child(even) {
+      background: #f8f9fa;
+    }
+    tr:hover {
+      background: #e9ecef;
+    }
+    .priority-high { color: #dc3545; font-weight: bold; }
+    .priority-medium { color: #fd7e14; font-weight: bold; }
+    .priority-low { color: #28a745; font-weight: bold; }
+    .chart-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 30px;
+      margin-top: 20px;
+    }
+    .chart-box {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .chart-title {
+      font-size: 1.1em;
+      color: #1e3c72;
+      margin-bottom: 15px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .bar-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bar-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .bar-label {
+      width: 120px;
+      font-size: 0.9em;
+      color: #495057;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .bar-container {
+      flex: 1;
+      height: 24px;
+      background: #e9ecef;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      border-radius: 12px;
+      transition: width 0.5s ease;
+      display: flex;
+      align-items: center;
+      padding-left: 10px;
+      color: white;
+      font-size: 0.85em;
+      font-weight: 600;
+    }
+    .line-chart {
+      height: 200px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 20px 0;
+    }
+    .line-bar {
+      flex: 1;
+      background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+      border-radius: 8px 8px 0 0;
+      position: relative;
+      min-height: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+    }
+    .line-bar-label {
+      position: absolute;
+      bottom: -25px;
+      font-size: 0.75em;
+      color: #6c757d;
+    }
+    .line-bar-value {
+      position: absolute;
+      top: -20px;
+      font-size: 0.75em;
+      font-weight: 600;
+      color: #1e3c72;
+    }
+    .recommendation-item {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 15px;
+      border-left: 4px solid #667eea;
+    }
+    .recommendation-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .recommendation-code {
+      font-size: 1.2em;
+      font-weight: bold;
+      color: #1e3c72;
+    }
+    .recommendation-title {
+      color: #495057;
+      margin-bottom: 10px;
+    }
+    .recommendation-reasons {
+      margin-top: 10px;
+    }
+    .reason-tag {
+      display: inline-block;
+      background: #e9ecef;
+      color: #495057;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.85em;
+      margin-right: 8px;
+      margin-bottom: 5px;
+    }
+    .footer {
+      background: #f8f9fa;
+      padding: 25px;
+      text-align: center;
+      color: #6c757d;
+      font-size: 0.9em;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #6c757d;
+    }
+    .empty-state-icon {
+      font-size: 4em;
+      margin-bottom: 15px;
+    }
+    .donation-section {
+      background: linear-gradient(135deg, #fff9e6 0%, #fff3cc 100%);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 30px;
+      text-align: center;
+      border: 1px solid #ffd700;
+    }
+    .donation-title {
+      font-size: 1.1em;
+      color: #856404;
+      margin-bottom: 10px;
+    }
+    .donation-qr {
+      max-width: 200px;
+      margin: 10px auto;
+    }
+    .donation-address {
+      font-family: monospace;
+      font-size: 0.85em;
+      color: #495057;
+      word-break: break-all;
+      margin-top: 10px;
+    }
+    @media (max-width: 768px) {
+      .content { padding: 20px; }
+      .header { padding: 25px; }
+      .header h1 { font-size: 1.8em; }
+      .chart-container { grid-template-columns: 1fr; }
+      .summary-cards { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📚 等级评审「错题本」分析报告</h1>
+      <p>记录扣分条款 · 分析薄弱环节 · 助力评审备考</p>
+      <div class="date">生成日期：{{generatedDate}}</div>
+    </div>
+
+    <div class="content">
+      <!-- 摘要卡片 -->
+      <div class="summary-cards">
+        <div class="card blue">
+          <div class="card-number">{{totalClauses}}</div>
+          <div class="card-label">涉及条款数</div>
+        </div>
+        <div class="card">
+          <div class="card-number">{{totalRecords}}</div>
+          <div class="card-label">扣分记录总数</div>
+        </div>
+        <div class="card green">
+          <div class="card-number">{{completionRate}}%</div>
+          <div class="card-label">整改完成率</div>
+        </div>
+        <div class="card orange">
+          <div class="card-number">{{pendingCount}}</div>
+          <div class="card-label">待整改</div>
+        </div>
+        <div class="card red">
+          <div class="card-number">{{overdueCount}}</div>
+          <div class="card-label">已超时</div>
+        </div>
+      </div>
+
+      <!-- TOP 高频扣分条款 -->
+      <div class="section">
+        <h2 class="section-title">🔥 TOP 10 高频扣分条款</h2>
+        {{#if topClauses}}
+        <table>
+          <thead>
+            <tr>
+              <th>排名</th>
+              <th>条款编号</th>
+              <th>条款标题</th>
+              <th>扣分次数</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each topClauses}}
+            <tr>
+              <td>{{add @index 1}}</td>
+              <td>{{clauseCode}}</td>
+              <td>{{clauseTitle}}</td>
+              <td><strong style="color: #dc3545;">{{count}} 次</strong></td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+        {{else}}
+        <div class="empty-state">
+          <div class="empty-state-icon">📋</div>
+          <p>暂无扣分记录</p>
+        </div>
+        {{/if}}
+      </div>
+
+      <!-- 章节分布 -->
+      <div class="section">
+        <h2 class="section-title">📚 章节分布统计</h2>
+        {{#if chapterDistribution}}
+        <div class="chart-box">
+          <div class="chart-title">各章节扣分占比</div>
+          <div class="bar-chart">
+            {{#each chapterDistribution}}
+            <div class="bar-item">
+              <div class="bar-label">{{truncate chapterName 15}}</div>
+              <div class="bar-container">
+                <div class="bar-fill" style="width: {{percentage}}%">{{count}}次</div>
+              </div>
+            </div>
+            {{/each}}
+          </div>
+        </div>
+        {{else}}
+        <div class="empty-state">
+          <div class="empty-state-icon">📊</div>
+          <p>暂无章节分布数据</p>
+        </div>
+        {{/if}}
+      </div>
+
+      <!-- 月度趋势 -->
+      <div class="section">
+        <h2 class="section-title">📈 月度扣分趋势</h2>
+        {{#if monthlyTrend}}
+        <div class="chart-box">
+          <div class="chart-title">近{{monthCount}}个月扣分趋势</div>
+          <div class="line-chart">
+            {{#each monthlyTrend}}
+            <div class="line-bar" style="height: {{height}}px;">
+              <div class="line-bar-value">{{count}}</div>
+              <div class="line-bar-label">{{month}}</div>
+            </div>
+            {{/each}}
+          </div>
+        </div>
+        {{else}}
+        <div class="empty-state">
+          <div class="empty-state-icon">📉</div>
+          <p>暂无趋势数据</p>
+        </div>
+        {{/if}}
+      </div>
+
+      <!-- 备考建议 -->
+      <div class="section">
+        <h2 class="section-title">📝 备考建议清单</h2>
+        {{#if recommendations}}
+        {{#each recommendations}}
+        <div class="recommendation-item">
+          <div class="recommendation-header">
+            <span class="recommendation-code">【{{clauseCode}}】</span>
+            <span class="{{priorityClass}}">{{priorityLabel}} ({{priority}}分)</span>
+          </div>
+          <div class="recommendation-title">{{clauseTitle}}</div>
+          <div class="recommendation-reasons">
+            {{#each reasons}}
+            <span class="reason-tag">{{this}}</span>
+            {{/each}}
+          </div>
+        </div>
+        {{/each}}
+        {{else}}
+        <div class="empty-state">
+          <div class="empty-state-icon">💡</div>
+          <p>暂无备考建议</p>
+        </div>
+        {{/if}}
+      </div>
+
+      <!-- 打赏信息 -->
+      <div class="donation-section">
+        <div class="donation-title">☕ 支持作者</div>
+        <p style="color: #856404; margin-bottom: 10px;">如果您觉得这个项目对您有帮助，欢迎打赏支持！</p>
+        <p style="color: #6c757d;">微信号：gdgdmp</p>
+        <div class="donation-address">
+          <p><strong>加密货币打赏</strong></p>
+          <p>BTC: bc1qc0f5tv577z7yt59tw8sqaq3tey98xehy32frzd</p>
+          <p>ETH/USDT: 0x3b7b6c47491e4778157f0756102f134d05070704</p>
+          <p>SOL: 6Xuk373zc6x6XWcAAuqvbWW92zabJdCmN3CSwpsVM6sd</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>等级评审「错题本」管理系统 v1.0.0</p>
+      <p>本报告由系统自动生成 · 仅供参考</p>
+    </div>
+  </div>
+</body>
+</html>

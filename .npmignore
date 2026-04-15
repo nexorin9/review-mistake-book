@@ -1,0 +1,55 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.js.map
+*.d.ts.map
+
+# Development files
+.git/
+.gitignore
+.tsconfig.json
+tsconfig.json
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+logs/
+*.log
+
+# Runtime data
+data/*.json
+!data/clauses.json.example
+!data/records.json.example
+
+# Backup
+backup/
+
+# Cache
+.cache/
+__pycache__/
+*.pyc
+
+# Test coverage
+coverage/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.*
+
+# Local scripts
+scripts/
+*.ts
+
+# Temporary files
+*.tmp
+*.temp

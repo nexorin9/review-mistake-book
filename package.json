@@ -1,0 +1,64 @@
+{
+  "name": "review-mistake-book",
+  "version": "1.0.0",
+  "description": "等级评审「错题本」管理系统：自动记录历次等级评审/飞检被扣分条款、扣分原因、整改措施，形成可追溯的错题本，辅助下次评审备考。",
+  "main": "index.js",
+  "bin": {
+    "review-mistake-book": "./bin/review-mistake-book.js"
+  },
+  "scripts": {
+    "build": "npm run build:all",
+    "build:tsc": "tsc",
+    "build:copy": "node -e \"const fs=require('fs');const path=require('path');const src=path.join('src','templates');const dest=path.join('dist','templates');if(fs.existsSync(src)){fs.mkdirSync(dest,{recursive:true});fs.readdirSync(src).forEach(f=>fs.copyFileSync(path.join(src,f),path.join(dest,f)));console.log('Copied templates to dist');}else{console.log('No templates to copy');}\"",
+    "build:all": "npm run clean && npm run build:tsc && npm run build:copy",
+    "clean": "rimraf dist",
+    "rebuild": "npm run build:all",
+    "start": "node dist/cli.js",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "link": "npm link",
+    "unlink": "npm unlink -g review-mistake-book",
+    "lint": "eslint src/**/*.ts",
+    "lint:fix": "eslint src/**/*.ts --fix",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\"",
+    "precommit": "npm run lint && npm run test"
+  },
+  "keywords": [
+    "hospital",
+    "review",
+    "mistake-book",
+    "cli"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "chalk": "^5.6.2",
+    "commander": "^14.0.3",
+    "exceljs": "^4.4.0",
+    "figlet": "^1.11.0",
+    "fs-extra": "^11.3.4",
+    "inquirer": "^13.4.1",
+    "json2csv": "^6.0.0-alpha.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/fs-extra": "^11.0.4",
+    "@types/inquirer": "^9.0.9",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^25.5.2",
+    "@typescript-eslint/eslint-plugin": "^8.58.1",
+    "@typescript-eslint/parser": "^8.58.1",
+    "eslint": "^10.2.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.5",
+    "jest": "^30.3.0",
+    "prettier": "^3.8.1",
+    "rimraf": "^6.1.3",
+    "ts-jest": "^29.4.9",
+    "ts-node": "^10.9.2",
+    "typescript": "^6.0.2"
+  }
+}
